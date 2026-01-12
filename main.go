@@ -43,7 +43,8 @@ func main() {
 			line, err := csvparser.ReadLine(file)
 			if err != nil {
 				if err == io.EOF {
-					break
+					fmt.Println("There is no more lines in file.")
+					continue
 				}
 				fmt.Println("Error reading line:", err)
 				continue
@@ -78,7 +79,7 @@ func main() {
 				fmt.Printf("Field %d on line %d: %s\n", number, linesReadCount, field)
 			}
 		case 4:
-			fmt.Println("Goodbye")
+			fmt.Println("\nGoodbye")
 			os.Exit(0)
 		}
 	}
