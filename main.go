@@ -23,16 +23,63 @@ func main() {
 
 	var csvparser CSVParser = &MyCSVParser{}
 
-	for {
-		line, err := csvparser.ReadLine(file)
-		if err != nil {
-			if err == io.EOF {
-				break
-			}
-			fmt.Println("Error reading line:", err)
-			return
-		}
+	linesReadCount := 0
+	var dataReady bool
 
-		fmt.Println(line)
+	for {
+		fmt.Print("\n")
+		fmt.Println("CSV file parser")
+		fmt.Println("1. Read next line")
+		fmt.Println("2. Get number of fields")
+		fmt.Println("3. Get specific field")
+		fmt.Println("4. Exit")
+		fmt.Print("Choose an option: ")
+
+		var choice int
+		fmt.Scan(&choice)
+
+		switch choice {
+		case 1:
+			line, err := csvparser.ReadLine(file)
+			if err != nil {
+				if err == io.EOF {
+					break
+				}
+				fmt.Println("Error reading line:", err)
+				continue
+			}
+
+			linesReadCount++
+			dataReady = true
+			fmt.Println("Is data ready to work?", dataReady)
+			fmt.Printf("Current line %d: %s\n", linesReadCount, line)
+		case 2:
+			if !dataReady {
+				fmt.Println("Error: Lines hadn't read yet. Select option 1 first.")
+				continue
+			}
+
+			totalFields := csvparser.GetNumberOfFields()
+			fmt.Printf("Number of fields on line %d: %d\n", linesReadCount, totalFields)
+		case 3:
+			if !dataReady {
+				fmt.Println("Error: Lines hadn't read yet. Select option 1 first.")
+				continue
+			}
+
+			var number int
+			fmt.Print("Write the field number: ")
+			fmt.Scan(&number)
+
+			field, err := csvparser.GetField(number)
+			if err != nil {
+				fmt.Printf("Error: %s\n", err)
+			} else {
+				fmt.Printf("Field %d on line %d: %s\n", number, linesReadCount, field)
+			}
+		case 4:
+			fmt.Println("Goodbye")
+			os.Exit(0)
+		}
 	}
 }
